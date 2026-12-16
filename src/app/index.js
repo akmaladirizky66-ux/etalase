@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   FlatList,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -13,10 +14,16 @@ import { DAFTAR_PRODUK } from '@/data/produk';
 import KartuProduk from '@/components/KartuProduk';
 import BannerPromo from '@/components/BannerPromo';
 
+const daftarKategori = [
+  'semua',
+  ...new Set(DAFTAR_PRODUK.map((produk) => produk.category)),
+];
 
 export default function Beranda() {
   const [favorit, setFavorit] = useState([]);
   const [kataKunci, setKataKunci] = useState('');
+  const [kategoriAktif, setKategoriAktif] = useState('semua');
+  const [urutTermurah, setUrutTermurah] = useState(false);
 
   function ubahFavorit(id) {
     if (favorit.includes(id)) {
@@ -26,9 +33,14 @@ export default function Beranda() {
     }
   }
 
-  const produkTampil = DAFTAR_PRODUK.filter((produk) =>
-    produk.title.toLowerCase().includes(kataKunci.toLowerCase())
+  const produkTampil = DAFTAR_PRODUK.filter(
+    (produk) =>
+      produk.title.toLowerCase().includes(kataKunci.toLowerCase()) &&
+      (kategoriAktif === 'semua' || produk.category === kategoriAktif)
   );
+  const produkDiurutkan = urutTermurah
+    ? [...produkTampil].sort((a, b) => a.price - b.price)
+    : produkTampil;
 
   return (
     <View style={styles.layar}>
@@ -54,15 +66,67 @@ export default function Beranda() {
             </Pressable>
           )}
         </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.daftarKategori}
+        >
+          {daftarKategori.map((kategori) => {
+            const aktif = kategoriAktif === kategori;
+
+            return (
+              <Pressable
+                key={kategori}
+                style={[
+                  styles.tombolKategori,
+                  aktif && styles.tombolKategoriAktif,
+                ]}
+                onPress={() => setKategoriAktif(kategori)}
+              >
+                <Text
+                  style={[
+                    styles.teksKategori,
+                    aktif && styles.teksKategoriAktif,
+                  ]}
+                >
+                  {kategori === 'semua'
+                    ? 'Semua'
+                    : kategori.replace(/-/g, ' ')}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+        <Pressable
+          style={[
+            styles.tombolTermurah,
+            urutTermurah && styles.tombolTermurahAktif,
+          ]}
+          onPress={() => setUrutTermurah((aktif) => !aktif)}
+        >
+          <Ionicons
+            name="swap-vertical"
+            size={18}
+            color={urutTermurah ? '#FFFFFF' : WARNA.utama}
+          />
+          <Text
+            style={[
+              styles.teksTermurah,
+              urutTermurah && styles.teksTermurahAktif,
+            ]}
+          >
+            Termurah
+          </Text>
+        </Pressable>
         <Text style={styles.jumlah}>
-          {produkTampil.length} produk ditemukan
+          {produkDiurutkan.length} produk ditemukan
         </Text>
       </View>
 
       <FlatList
         style={styles.daftar}
         contentContainerStyle={styles.isiDaftar}
-        data={produkTampil}
+        data={produkDiurutkan}
         keyExtractor={(produk) => produk.id.toString()}
         numColumns={2}
         columnWrapperStyle={styles.barisKolom}
@@ -129,6 +193,55 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: WARNA.garis,
     paddingHorizontal: 12,
+  },
+  daftarKategori: {
+    gap: 8,
+    paddingRight: 4,
+    marginTop: 12,
+  },
+  tombolKategori: {
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: WARNA.garis,
+    backgroundColor: WARNA.kartu,
+  },
+  tombolKategoriAktif: {
+    backgroundColor: WARNA.utama,
+    borderColor: WARNA.utama,
+  },
+  teksKategori: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: WARNA.teksRedup,
+    textTransform: 'capitalize',
+  },
+  teksKategoriAktif: {
+    color: WARNA.kartu,
+  },
+  tombolTermurah: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    marginTop: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: WARNA.utama,
+  },
+  tombolTermurahAktif: {
+    backgroundColor: WARNA.utama,
+  },
+  teksTermurah: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: WARNA.utama,
+  },
+  teksTermurahAktif: {
+    color: WARNA.kartu,
   },
   inputCari: {
     flex: 1,
