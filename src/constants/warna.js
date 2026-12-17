@@ -3,7 +3,7 @@
 
 export const WARNA = {
   utama: '#3127f6',       // ungu (indigo) untuk tombol, harga, dan elemen aktif
-  utamaMuda: '#5c6688',   // latar lembut untuk label kategori
+  utamaMuda: '#EEF2FF',   // latar lembut untuk label kategori
   latar: '#F5F6FA',       // latar belakang layar
   kartu: '#FFFFFF',       // latar kartu produk
   latarGambar: '#F1F2F6', // latar di belakang gambar produk
